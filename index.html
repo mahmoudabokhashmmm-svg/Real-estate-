@@ -1,0 +1,863 @@
+```html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حاسبة الأقساط العقارية | Real Estate Installment Calculator</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo for Arabic & Inter for English -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        arabic: ['Cairo', 'sans-serif'],
+                        english: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        gold: {
+                            50: '#fbf8f1',
+                            100: '#f5eedc',
+                            200: '#ead9b5',
+                            300: '#ddbe85',
+                            400: '#d0a256',
+                            500: '#c58b36',
+                            600: '#b0722b',
+                            700: '#925825',
+                            800: '#774724',
+                            900: '#623b20',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        /* Custom Range Slider Styling */
+        input[type=range] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: #e2e8f0;
+        }
+        .dark input[type=range]::-webkit-slider-runnable-track {
+            background: #334155;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #c58b36;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+            margin-top: -7px;
+            transition: transform 0.15s ease;
+        }
+        .dark input[type=range]::-webkit-slider-thumb {
+            border-color: #1e293b;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+        /* Hide number input spinners */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 font-arabic min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <!-- Brand / Title -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center text-white shadow-md shadow-gold-500/20">
+                    <i data-lucide="building-2" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h1 id="app-title" class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white">حاسبة الأقساط العقارية</h1>
+                    <p id="app-subtitle" class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">أداة السيلز الذكية لحساب خطط السداد الفورية</p>
+                </div>
+            </div>
+
+            <!-- Controls: Language, Theme, Reset -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- Reset Button -->
+                <button onclick="resetCalculator()" title="إعادة ضبط / Reset" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition flex items-center gap-1.5 text-sm font-medium">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    <span id="btn-reset-text" class="hidden md:inline">مسح</span>
+                </button>
+
+                <!-- Theme Toggle -->
+                <button onclick="toggleTheme()" id="theme-toggle" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition">
+                    <i data-lucide="moon" id="theme-icon-dark" class="w-4 h-4 block dark:hidden"></i>
+                    <i data-lucide="sun" id="theme-icon-light" class="w-4 h-4 hidden dark:block text-gold-400"></i>
+                </button>
+
+                <!-- Language Toggle -->
+                <button onclick="toggleLanguage()" class="px-3.5 py-2 rounded-xl bg-gold-50 hover:bg-gold-100 dark:bg-gold-900/30 dark:hover:bg-gold-900/50 text-gold-700 dark:text-gold-400 border border-gold-200 dark:border-gold-800/50 font-semibold text-sm transition flex items-center gap-2">
+                    <i data-lucide="languages" class="w-4 h-4"></i>
+                    <span id="lang-btn-text">English</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+            
+            <!-- Left/Right Column: Inputs Card (5 cols on lg) -->
+            <div class="lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-5 sm:p-6 space-y-5">
+                <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-4">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="sliders-horizontal" class="w-5 h-5 text-gold-500"></i>
+                        <h2 id="inputs-heading" class="text-lg font-bold text-slate-900 dark:text-white">بيانات الوحدة وخطة السداد</h2>
+                    </div>
+                </div>
+
+                <!-- 1. Property Price -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center">
+                        <label id="lbl-price" class="text-sm font-semibold text-slate-700 dark:text-slate-300">سعر الوحدة الأساسي</label>
+                        <span id="formatted-price-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-gold-100 dark:bg-gold-900/40 text-gold-700 dark:text-gold-300">
+                            EGP 10,000,000
+                        </span>
+                    </div>
+                    <div class="relative">
+                        <input type="text" id="unit-price" value="10,000,000" inputmode="decimal"
+                            class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 focus:border-gold-500 focus:ring-2 focus:ring-gold-500/20 outline-none text-lg font-bold text-slate-900 dark:text-white transition"
+                            placeholder="مثال: 10000000 أو 10">
+                        <span class="absolute inset-y-0 end-3 flex items-center text-xs font-bold text-slate-400 pointer-events-none">EGP</span>
+                    </div>
+                    <!-- Quick Shortcuts for Millions -->
+                    <div class="flex flex-wrap items-center gap-1.5 pt-1">
+                        <span id="lbl-shortcuts" class="text-xs text-slate-400 me-1">اختصار سريع:</span>
+                        <button type="button" onclick="setQuickPrice(5000000)" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-gold-100 dark:bg-slate-800 dark:hover:bg-gold-900/40 text-slate-600 dark:text-slate-300 hover:text-gold-700 transition">5M</button>
+                        <button type="button" onclick="setQuickPrice(8000000)" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-gold-100 dark:bg-slate-800 dark:hover:bg-gold-900/40 text-slate-600 dark:text-slate-300 hover:text-gold-700 transition">8M</button>
+                        <button type="button" onclick="setQuickPrice(10000000)" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-gold-100 dark:bg-slate-800 dark:hover:bg-gold-900/40 text-slate-600 dark:text-slate-300 hover:text-gold-700 transition">10M</button>
+                        <button type="button" onclick="setQuickPrice(15000000)" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-gold-100 dark:bg-slate-800 dark:hover:bg-gold-900/40 text-slate-600 dark:text-slate-300 hover:text-gold-700 transition">15M</button>
+                        <button type="button" onclick="setQuickPrice(20000000)" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-gold-100 dark:bg-slate-800 dark:hover:bg-gold-900/40 text-slate-600 dark:text-slate-300 hover:text-gold-700 transition">20M</button>
+                    </div>
+                </div>
+
+                <!-- 2. Down Payment % -->
+                <div class="space-y-2 pt-1">
+                    <div class="flex justify-between items-center">
+                        <label id="lbl-dp" class="text-sm font-semibold text-slate-700 dark:text-slate-300">نسبة المقدم (%)</label>
+                        <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700">
+                            <input type="number" id="dp-percent" value="10" min="0" max="100" step="0.5"
+                                class="w-12 bg-transparent text-center font-bold text-sm text-slate-900 dark:text-white outline-none">
+                            <span class="text-xs font-bold text-gold-600">%</span>
+                        </div>
+                    </div>
+                    <input type="range" id="dp-slider" value="10" min="0" max="100" step="1" class="w-full">
+                    <div class="flex justify-between text-[11px] text-slate-400">
+                        <span>0%</span>
+                        <span>10%</span>
+                        <span>20%</span>
+                        <span>50%</span>
+                        <span>100%</span>
+                    </div>
+                </div>
+
+                <!-- 3. Installment Years -->
+                <div class="space-y-2 pt-1">
+                    <div class="flex justify-between items-center">
+                        <label id="lbl-years" class="text-sm font-semibold text-slate-700 dark:text-slate-300">عدد سنوات التقسيط</label>
+                        <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700">
+                            <input type="number" id="years-input" value="8" min="1" max="15" step="0.5"
+                                class="w-12 bg-transparent text-center font-bold text-sm text-slate-900 dark:text-white outline-none">
+                            <span id="lbl-years-unit" class="text-xs font-bold text-gold-600">سنوات</span>
+                        </div>
+                    </div>
+                    <input type="range" id="years-slider" value="8" min="1" max="15" step="1" class="w-full">
+                    <div class="flex justify-between text-[11px] text-slate-400">
+                        <span>1</span>
+                        <span>5</span>
+                        <span>8</span>
+                        <span>10</span>
+                        <span>15</span>
+                    </div>
+                </div>
+
+                <!-- Advanced / Optional Fields Accordion -->
+                <div class="border-t border-slate-100 dark:border-slate-800 pt-4">
+                    <button type="button" onclick="toggleAdvanced()" class="w-full flex items-center justify-between text-sm font-semibold text-gold-600 dark:text-gold-400 hover:text-gold-700 transition">
+                        <span id="lbl-advanced" class="flex items-center gap-2">
+                            <i data-lucide="plus-circle" id="adv-icon" class="w-4 h-4"></i>
+                            خيارات إضافية (خصم، دفعة استلام، وديعة صيانة)
+                        </span>
+                        <i data-lucide="chevron-down" id="adv-chevron" class="w-4 h-4 transition-transform duration-200"></i>
+                    </button>
+
+                    <div id="advanced-fields" class="hidden mt-4 space-y-4 bg-slate-50 dark:bg-slate-800/40 p-4 rounded-xl border border-slate-200/60 dark:border-slate-800">
+                        <!-- Discount % -->
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label id="lbl-discount" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">نسبة الخصم (%)</label>
+                                <div class="relative">
+                                    <input type="number" id="discount-percent" value="0" min="0" max="90" step="0.5"
+                                        class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none focus:border-gold-500">
+                                    <span class="absolute inset-y-0 end-2.5 flex items-center text-xs text-slate-400">%</span>
+                                </div>
+                            </div>
+                            <!-- Maintenance % -->
+                            <div>
+                                <label id="lbl-maintenance" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">وديعة الصيانة (%)</label>
+                                <div class="relative">
+                                    <input type="number" id="maintenance-percent" value="0" min="0" max="20" step="0.5"
+                                        class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none focus:border-gold-500">
+                                    <span class="absolute inset-y-0 end-2.5 flex items-center text-xs text-slate-400">%</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Contract & Delivery Payments -->
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label id="lbl-contract" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">دفعة تعاقد (%)</label>
+                                <div class="relative">
+                                    <input type="number" id="contract-percent" value="0" min="0" max="50" step="0.5"
+                                        class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none focus:border-gold-500">
+                                    <span class="absolute inset-y-0 end-2.5 flex items-center text-xs text-slate-400">%</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label id="lbl-delivery" class="block text-xs font-semibold text-slate-600 dark:text-slate-400 mb-1">دفعة استلام (%)</label>
+                                <div class="relative">
+                                    <input type="number" id="delivery-percent" value="0" min="0" max="50" step="0.5"
+                                        class="w-full px-3 py-2 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-bold outline-none focus:border-gold-500">
+                                    <span class="absolute inset-y-0 end-2.5 flex items-center text-xs text-slate-400">%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Calculate Action Button -->
+                <button type="button" onclick="calculateInstallments(true)" class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-gold-500 to-gold-600 hover:from-gold-600 hover:to-gold-700 text-white font-bold text-base shadow-lg shadow-gold-500/25 active:scale-[0.99] transition flex items-center justify-center gap-2">
+                    <i data-lucide="calculator" class="w-5 h-5"></i>
+                    <span id="btn-calc-text">احسب الأقساط الآن</span>
+                </button>
+            </div>
+
+            <!-- Right/Left Column: Breakdown Results (7 cols on lg) -->
+            <div class="lg:col-span-7 space-y-6">
+                <!-- Main Breakdown Card -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-5 sm:p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-4 mb-5">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="pie-chart" class="w-5 h-5 text-gold-500"></i>
+                            <h2 id="results-heading" class="text-lg font-bold text-slate-900 dark:text-white">تفاصيل الدفع والأقساط</h2>
+                        </div>
+                        <span id="plan-summary-tag" class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                            مقدم 10% • تقسيط 8 سنوات
+                        </span>
+                    </div>
+
+                    <!-- Primary Cards Grid (Matches Video Reference Layout) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        
+                        <!-- Card 1: Final Unit Price -->
+                        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 flex flex-col justify-between">
+                            <div class="flex items-center justify-between mb-2">
+                                <span id="res-lbl-price" class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">سعر الوحدة</span>
+                                <span id="discount-tag" class="hidden text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-400"></span>
+                            </div>
+                            <div id="res-unit-price" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">
+                                10,000,000 <span class="text-xs font-semibold text-gold-600">EGP</span>
+                            </div>
+                        </div>
+
+                        <!-- Card 2: Down Payment -->
+                        <div class="p-4 rounded-xl bg-gold-50/70 dark:bg-gold-900/20 border border-gold-200 dark:border-gold-800/50 flex flex-col justify-between">
+                            <div class="flex items-center justify-between mb-2">
+                                <span id="res-lbl-dp" class="text-xs font-bold uppercase tracking-wider text-gold-800 dark:text-gold-400">قيمة المقدم</span>
+                                <span id="res-dp-pct-badge" class="text-xs font-bold text-gold-700 dark:text-gold-300">10%</span>
+                            </div>
+                            <div id="res-down-payment" class="text-xl sm:text-2xl font-extrabold text-gold-700 dark:text-gold-400">
+                                1,000,000 <span class="text-xs font-semibold">EGP</span>
+                            </div>
+                        </div>
+
+                        <!-- Card 3: Remaining on Installments -->
+                        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 flex flex-col justify-between">
+                            <div class="flex items-center justify-between mb-2">
+                                <span id="res-lbl-remaining" class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">المتبقي على الأقساط</span>
+                                <span id="res-rem-pct-badge" class="text-xs font-semibold text-slate-400">90%</span>
+                            </div>
+                            <div id="res-remaining" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">
+                                9,000,000 <span class="text-xs font-semibold text-gold-600">EGP</span>
+                            </div>
+                        </div>
+
+                        <!-- Card 4: Quarterly Installment (Most Common in Egypt Real Estate) -->
+                        <div class="p-4 rounded-xl bg-gradient-to-br from-slate-900 to-slate-800 dark:from-slate-800 dark:to-slate-950 text-white border border-slate-700 shadow-md flex flex-col justify-between relative overflow-hidden">
+                            <div class="flex items-center justify-between mb-2 relative z-10">
+                                <span id="res-lbl-quarterly" class="text-xs font-bold uppercase tracking-wider text-gold-400">القسط الربع سنوي (كل 3 شهور)</span>
+                                <span id="res-q-count" class="text-[11px] bg-white/10 px-2 py-0.5 rounded text-slate-300">32 قسط</span>
+                            </div>
+                            <div id="res-quarterly" class="text-xl sm:text-2xl font-extrabold text-white relative z-10">
+                                281,250 <span class="text-xs font-semibold text-gold-400">EGP</span>
+                            </div>
+                        </div>
+
+                        <!-- Card 5: Monthly Installment -->
+                        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 flex flex-col justify-between">
+                            <div class="flex items-center justify-between mb-2">
+                                <span id="res-lbl-monthly" class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">القسط الشهري</span>
+                                <span id="res-m-count" class="text-[11px] text-slate-400">96 قسط</span>
+                            </div>
+                            <div id="res-monthly" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">
+                                93,750 <span class="text-xs font-semibold text-gold-600">EGP</span>
+                            </div>
+                        </div>
+
+                        <!-- Card 6: Annual Installment -->
+                        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 flex flex-col justify-between">
+                            <div class="flex items-center justify-between mb-2">
+                                <span id="res-lbl-annual" class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">القسط السنوي</span>
+                                <span id="res-y-count" class="text-[11px] text-slate-400">8 أقساط</span>
+                            </div>
+                            <div id="res-annual" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">
+                                1,125,000 <span class="text-xs font-semibold text-gold-600">EGP</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Extra Breakdown Bar (Shows only when Contract, Delivery, or Maintenance > 0) -->
+                    <div id="extra-breakdown" class="hidden mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div id="box-contract" class="hidden p-3 rounded-xl bg-blue-50/60 dark:bg-blue-950/30 border border-blue-200/60 dark:border-blue-900/50">
+                            <span id="res-lbl-contract" class="block text-[11px] font-bold text-blue-700 dark:text-blue-400">دفعة التعاقد</span>
+                            <span id="res-contract-val" class="text-sm font-extrabold text-slate-900 dark:text-white">0 EGP</span>
+                        </div>
+                        <div id="box-delivery" class="hidden p-3 rounded-xl bg-purple-50/60 dark:bg-purple-950/30 border border-purple-200/60 dark:border-purple-900/50">
+                            <span id="res-lbl-delivery" class="block text-[11px] font-bold text-purple-700 dark:text-purple-400">دفعة الاستلام</span>
+                            <span id="res-delivery-val" class="text-sm font-extrabold text-slate-900 dark:text-white">0 EGP</span>
+                        </div>
+                        <div id="box-maintenance" class="hidden p-3 rounded-xl bg-amber-50/60 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-900/50">
+                            <span id="res-lbl-maintenance" class="block text-[11px] font-bold text-amber-700 dark:text-amber-400">وديعة الصيانة</span>
+                            <span id="res-maintenance-val" class="text-sm font-extrabold text-slate-900 dark:text-white">0 EGP</span>
+                        </div>
+                    </div>
+
+                    <!-- Sales Action Buttons: Copy WhatsApp Summary -->
+                    <div class="mt-6 pt-5 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row gap-3">
+                        <button type="button" onclick="copyWhatsAppOffer()" class="flex-1 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
+                            <i data-lucide="share-2" class="w-4 h-4"></i>
+                            <span id="btn-whatsapp-text">نسخ تفاصيل العرض للواتساب (WhatsApp)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quick Sales Cheat-Sheet / Terminology Guide for Beginners -->
+                <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm p-5 sm:p-6">
+                    <div class="flex items-center gap-2 mb-3">
+                        <i data-lucide="book-open" class="w-5 h-5 text-gold-500"></i>
+                        <h3 id="guide-heading" class="text-base font-bold text-slate-900 dark:text-white">تذكير سريع للسيلز أثناء المكالمة (Sales Cheat-Sheet)</h3>
+                    </div>
+                    <div id="guide-content" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-600 dark:text-slate-300">
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50">
+                            <strong class="text-gold-600 dark:text-gold-400 block mb-1">💡 قاعدة الربع سنوي (Quarterly):</strong>
+                            معظم المطورين في مصر بيقسموا الأقساط على دفعات ربع سنوية (كل 3 شهور = 4 أقساط في السنة).
+                        </div>
+                        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50">
+                            <strong class="text-gold-600 dark:text-gold-400 block mb-1">💡 وديعة الصيانة (Maintenance):</strong>
+                            غالباً بتكون من 5% إلى 10% من سعر الوحدة، وبتُدفع قبل الاستلام بـ 6 شهور أو عند الاستلام (خارج ثمن الوحدة).
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 inset-x-0 mx-auto w-fit max-w-sm px-5 py-3 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-sm font-bold shadow-xl opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2 z-50">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 dark:text-emerald-600"></i>
+        <span id="toast-msg">تم نسخ العرض بنجاح!</span>
+    </div>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // State Variables
+        let currentLang = 'ar';
+        let isAdvancedOpen = false;
+
+        // Translations Dictionary
+        const i18n = {
+            ar: {
+                appTitle: "حاسبة الأقساط العقارية",
+                appSubtitle: "أداة السيلز الذكية لحساب خطط السداد الفورية",
+                btnReset: "مسح",
+                langBtn: "English",
+                inputsHeading: "بيانات الوحدة وخطة السداد",
+                lblPrice: "سعر الوحدة الأساسي",
+                lblShortcuts: "اختصار سريع:",
+                lblDp: "نسبة المقدم (%)",
+                lblYears: "عدد سنوات التقسيط",
+                lblYearsUnit: "سنوات",
+                lblAdvanced: "خيارات إضافية (خصم، دفعة استلام، وديعة صيانة)",
+                lblDiscount: "نسبة الخصم (%)",
+                lblMaintenance: "وديعة الصيانة (%)",
+                lblContract: "دفعة تعاقد (%)",
+                lblDelivery: "دفعة استلام (%)",
+                btnCalc: "احسب الأقساط الآن",
+                resultsHeading: "تفاصيل الدفع والأقساط",
+                resLblPrice: "سعر الوحدة",
+                resLblPriceAfterDisc: "سعر الوحدة بعد الخصم",
+                resLblDp: "قيمة المقدم",
+                resLblRemaining: "المتبقي على الأقساط",
+                resLblQuarterly: "القسط الربع سنوي (كل 3 شهور)",
+                resLblMonthly: "القسط الشهري",
+                resLblAnnual: "القسط السنوي",
+                resLblContract: "دفعة التعاقد",
+                resLblDelivery: "دفعة الاستلام",
+                resLblMaintenance: "وديعة الصيانة (منفصلة)",
+                btnWhatsapp: "نسخ تفاصيل العرض للواتساب (WhatsApp)",
+                toastCopied: "تم نسخ تفاصيل العرض للحافظة! جاهز للإرسال للعميل.",
+                toastReset: "تم إعادة ضبط الحاسبة",
+                guideHeading: "تذكير سريع للسيلز أثناء المكالمة (Sales Cheat-Sheet)",
+                installmentWord: "قسط",
+                annualWord: "أقساط",
+                planTag: (dp, yrs) => `مقدم ${dp}% • تقسيط ${yrs} ${yrs <= 10 && yrs >= 3 ? 'سنوات' : 'سنة'}`,
+                discountTag: (d) => `خصم ${d}%`,
+                guideHtml: `
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50">
+                        <strong class="text-gold-600 dark:text-gold-400 block mb-1">💡 قاعدة الربع سنوي (Quarterly):</strong>
+                        معظم المطورين في مصر بيقسموا الأقساط على دفعات ربع سنوية (كل 3 شهور = 4 أقساط في السنة).
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50">
+                        <strong class="text-gold-600 dark:text-gold-400 block mb-1">💡 وديعة الصيانة (Maintenance):</strong>
+                        غالباً بتكون من 5% إلى 10% من سعر الوحدة، وبتُدفع قبل الاستلام بـ 6 شهور أو عند الاستلام (خارج ثمن الوحدة).
+                    </div>
+                `
+            },
+            en: {
+                appTitle: "Installment Calculator",
+                appSubtitle: "Smart Real Estate Sales Payment Breakdown Tool",
+                btnReset: "Reset",
+                langBtn: "العربية",
+                inputsHeading: "Unit & Payment Plan Details",
+                lblPrice: "Property Price",
+                lblShortcuts: "Quick Fill:",
+                lblDp: "Down Payment %",
+                lblYears: "Installment Years",
+                lblYearsUnit: "Years",
+                lblAdvanced: "Advanced Options (Discount, Delivery, Maintenance)",
+                lblDiscount: "Discount %",
+                lblMaintenance: "Maintenance %",
+                lblContract: "Contract Payment %",
+                lblDelivery: "Delivery Payment %",
+                btnCalc: "Calculate Now",
+                resultsHeading: "Payment Breakdown",
+                resLblPrice: "Property Price",
+                resLblPriceAfterDisc: "Net Price (After Discount)",
+                resLblDp: "Down Payment",
+                resLblRemaining: "Remaining on Installments",
+                resLblQuarterly: "Quarterly Installment (3 Mos)",
+                resLblMonthly: "Monthly Installment",
+                resLblAnnual: "Annual Installment",
+                resLblContract: "Contract Payment",
+                resLblDelivery: "Delivery Payment",
+                resLblMaintenance: "Maintenance Deposit",
+                btnWhatsapp: "Copy Offer Summary for WhatsApp",
+                toastCopied: "Offer summary copied to clipboard!",
+                toastReset: "Calculator has been reset",
+                guideHeading: "Quick Sales Cheat-Sheet",
+                installmentWord: "inst.",
+                annualWord: "inst.",
+                planTag: (dp, yrs) => `${dp}% DP • ${yrs} ${yrs == 1 ? 'Year' : 'Years'}`,
+                discountTag: (d) => `${d}% OFF`,
+                guideHtml: `
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50">
+                        <strong class="text-gold-600 dark:text-gold-400 block mb-1">💡 Quarterly Standard:</strong>
+                        Most developers divide installments into equal quarterly payments (every 3 months = 4 payments/year).
+                    </div>
+                    <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/50">
+                        <strong class="text-gold-600 dark:text-gold-400 block mb-1">💡 Maintenance Deposit:</strong>
+                        Usually 5%–10% of the unit price, paid 6 months prior to or upon handover (separate from unit price).
+                    </div>
+                `
+            }
+        };
+
+        // DOM Elements
+        const unitPriceInput = document.getElementById('unit-price');
+        const dpPercentInput = document.getElementById('dp-percent');
+        const dpSlider = document.getElementById('dp-slider');
+        const yearsInput = document.getElementById('years-input');
+        const yearsSlider = document.getElementById('years-slider');
+        const discountInput = document.getElementById('discount-percent');
+        const maintenanceInput = document.getElementById('maintenance-percent');
+        const contractInput = document.getElementById('contract-percent');
+        const deliveryInput = document.getElementById('delivery-percent');
+
+        // Helper: Parse formatted number string to float
+        function parsePrice(val) {
+            if (!val) return 0;
+            const cleaned = val.toString().replace(/,/g, '').trim();
+            const num = parseFloat(cleaned);
+            return isNaN(num) ? 0 : num;
+        }
+
+        // Helper: Format number with commas
+        function formatNumber(num) {
+            return Math.round(num).toLocaleString('en-US');
+        }
+
+        // Format price input live as user types
+        unitPriceInput.addEventListener('input', (e) => {
+            const raw = e.target.value.replace(/[^0-9.]/g, '');
+            if (raw === '') {
+                calculateInstallments();
+                return;
+            }
+            const parts = raw.split('.');
+            parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            e.target.value = parts.join('.');
+            calculateInstallments();
+        });
+
+        // Quick price shortcut
+        function setQuickPrice(amount) {
+            unitPriceInput.value = formatNumber(amount);
+            calculateInstallments();
+        }
+
+        // Sync Down Payment Slider & Input
+        dpSlider.addEventListener('input', () => {
+            dpPercentInput.value = dpSlider.value;
+            calculateInstallments();
+        });
+        dpPercentInput.addEventListener('input', () => {
+            let val = Math.min(100, Math.max(0, parseFloat(dpPercentInput.value) || 0));
+            dpSlider.value = val;
+            calculateInstallments();
+        });
+
+        // Sync Years Slider & Input
+        yearsSlider.addEventListener('input', () => {
+            yearsInput.value = yearsSlider.value;
+            calculateInstallments();
+        });
+        yearsInput.addEventListener('input', () => {
+            let val = Math.min(20, Math.max(0.5, parseFloat(yearsInput.value) || 1));
+            yearsSlider.value = val;
+            calculateInstallments();
+        });
+
+        // Advanced inputs listeners
+        [discountInput, maintenanceInput, contractInput, deliveryInput].forEach(el => {
+            el.addEventListener('input', () => calculateInstallments());
+        });
+
+        // Toggle Advanced Options
+        function toggleAdvanced() {
+            isAdvancedOpen = !isAdvancedOpen;
+            const container = document.getElementById('advanced-fields');
+            const chevron = document.getElementById('adv-chevron');
+            if (isAdvancedOpen) {
+                container.classList.remove('hidden');
+                chevron.style.transform = 'rotate(180deg)';
+            } else {
+                container.classList.add('hidden');
+                chevron.style.transform = 'rotate(0deg)';
+            }
+        }
+
+        // Core Calculation Logic
+        let lastCalculation = {};
+
+        function calculateInstallments(animate = false) {
+            const t = i18n[currentLang];
+            let basePrice = parsePrice(unitPriceInput.value);
+
+            // Smart shortcut: if user types a small number like "10" or "12.5" and leaves it, keep exact number,
+            // badge shows EGP formatted
+            document.getElementById('formatted-price-badge').textContent = `EGP ${formatNumber(basePrice)}`;
+
+            const discountPct = Math.min(100, Math.max(0, parseFloat(discountInput.value) || 0));
+            const dpPct = Math.min(100, Math.max(0, parseFloat(dpPercentInput.value) || 0));
+            const contractPct = Math.min(100, Math.max(0, parseFloat(contractInput.value) || 0));
+            const deliveryPct = Math.min(100, Math.max(0, parseFloat(deliveryInput.value) || 0));
+            const maintenancePct = Math.min(100, Math.max(0, parseFloat(maintenanceInput.value) || 0));
+            const years = Math.max(0.5, parseFloat(yearsInput.value) || 1);
+
+            // 1. Net Unit Price after discount
+            const discountAmount = basePrice * (discountPct / 100);
+            const netPrice = Math.max(0, basePrice - discountAmount);
+
+            // 2. Upfront / Milestone Payments
+            const dpAmount = netPrice * (dpPct / 100);
+            const contractAmount = netPrice * (contractPct / 100);
+            const deliveryAmount = netPrice * (deliveryPct / 100);
+            const maintenanceAmount = netPrice * (maintenancePct / 100);
+
+            // 3. Remaining Amount to be divided into installments
+            const totalNonInstallmentPct = Math.min(100, dpPct + contractPct + deliveryPct);
+            const remainingPct = Math.max(0, 100 - totalNonInstallmentPct);
+            const remainingAmount = Math.max(0, netPrice - (dpAmount + contractAmount + deliveryAmount));
+
+            // 4. Installments Breakdown
+            const totalMonths = years * 12;
+            const totalQuarters = years * 4;
+            const totalYears = years;
+
+            const monthlyInst = totalMonths > 0 ? remainingAmount / totalMonths : 0;
+            const quarterlyInst = totalQuarters > 0 ? remainingAmount / totalQuarters : 0;
+            const annualInst = totalYears > 0 ? remainingAmount / totalYears : 0;
+
+            // Update UI Elements
+            const discTag = document.getElementById('discount-tag');
+            if (discountPct > 0) {
+                discTag.classList.remove('hidden');
+                discTag.textContent = t.discountTag(discountPct);
+                document.getElementById('res-lbl-price').textContent = t.resLblPriceAfterDisc;
+            } else {
+                discTag.classList.add('hidden');
+                document.getElementById('res-lbl-price').textContent = t.resLblPrice;
+            }
+
+            document.getElementById('res-unit-price').innerHTML = `${formatNumber(netPrice)} <span class="text-xs font-semibold text-gold-600">EGP</span>`;
+            document.getElementById('res-dp-pct-badge').textContent = `${dpPct}%`;
+            document.getElementById('res-down-payment').innerHTML = `${formatNumber(dpAmount)} <span class="text-xs font-semibold">EGP</span>`;
+
+            document.getElementById('res-rem-pct-badge').textContent = `${remainingPct.toFixed(remainingPct % 1 === 0 ? 0 : 1)}%`;
+            document.getElementById('res-remaining').innerHTML = `${formatNumber(remainingAmount)} <span class="text-xs font-semibold text-gold-600">EGP</span>`;
+
+            document.getElementById('res-quarterly').innerHTML = `${formatNumber(quarterlyInst)} <span class="text-xs font-semibold text-gold-400">EGP</span>`;
+            document.getElementById('res-q-count').textContent = `${Math.round(totalQuarters)} ${t.installmentWord}`;
+
+            document.getElementById('res-monthly').innerHTML = `${formatNumber(monthlyInst)} <span class="text-xs font-semibold text-gold-600">EGP</span>`;
+            document.getElementById('res-m-count').textContent = `${Math.round(totalMonths)} ${t.installmentWord}`;
+
+            document.getElementById('res-annual').innerHTML = `${formatNumber(annualInst)} <span class="text-xs font-semibold text-gold-600">EGP</span>`;
+            document.getElementById('res-y-count').textContent = `${totalYears} ${t.annualWord}`;
+
+            document.getElementById('plan-summary-tag').textContent = t.planTag(dpPct, years);
+
+            // Handle Extra Breakdown Boxes
+            const extraSection = document.getElementById('extra-breakdown');
+            const boxContract = document.getElementById('box-contract');
+            const boxDelivery = document.getElementById('box-delivery');
+            const boxMaint = document.getElementById('box-maintenance');
+
+            let hasExtra = false;
+            if (contractPct > 0) {
+                boxContract.classList.remove('hidden');
+                document.getElementById('res-contract-val').textContent = `${formatNumber(contractAmount)} EGP (${contractPct}%)`;
+                hasExtra = true;
+            } else {
+                boxContract.classList.add('hidden');
+            }
+
+            if (deliveryPct > 0) {
+                boxDelivery.classList.remove('hidden');
+                document.getElementById('res-delivery-val').textContent = `${formatNumber(deliveryAmount)} EGP (${deliveryPct}%)`;
+                hasExtra = true;
+            } else {
+                boxDelivery.classList.add('hidden');
+            }
+
+            if (maintenancePct > 0) {
+                boxMaint.classList.remove('hidden');
+                document.getElementById('res-maintenance-val').textContent = `${formatNumber(maintenanceAmount)} EGP (${maintenancePct}%)`;
+                hasExtra = true;
+            } else {
+                boxMaint.classList.add('hidden');
+            }
+
+            if (hasExtra) {
+                extraSection.classList.remove('hidden');
+            } else {
+                extraSection.classList.add('hidden');
+            }
+
+            // Store for WhatsApp export
+            lastCalculation = {
+                basePrice, netPrice, discountPct, dpPct, dpAmount,
+                contractPct, contractAmount, deliveryPct, deliveryAmount,
+                maintenancePct, maintenanceAmount, remainingAmount,
+                years, monthlyInst, quarterlyInst, annualInst
+            };
+        }
+
+        // Copy WhatsApp Summary
+        function copyWhatsAppOffer() {
+            const c = lastCalculation;
+            let text = '';
+
+            if (currentLang === 'ar') {
+                text += `🏢 *تفاصيل عرض السداد المقترح*\n`;
+                text += `━━━━━━━━━━━━━━━\n`;
+                if (c.discountPct > 0) {
+                    text += `💰 *السعر قبل الخصم:* ${formatNumber(c.basePrice)} ج.م\n`;
+                    text += `🏷️ *نسبة الخصم:* ${c.discountPct}%\n`;
+                    text += `✅ *سعر الوحدة النهائي:* ${formatNumber(c.netPrice)} ج.م\n`;
+                } else {
+                    text += `💰 *إجمالي سعر الوحدة:* ${formatNumber(c.netPrice)} ج.م\n`;
+                }
+                text += `🔹 *المقدم (${c.dpPct}%):* ${formatNumber(c.dpAmount)} ج.م\n`;
+                if (c.contractPct > 0) text += `🔸 *دفعة التعاقد (${c.contractPct}%):* ${formatNumber(c.contractAmount)} ج.م\n`;
+                if (c.deliveryPct > 0) text += `🔑 *دفعة الاستلام (${c.deliveryPct}%):* ${formatNumber(c.deliveryAmount)} ج.م\n`;
+                text += `📅 *مدة التقسيط:* ${c.years} سنوات\n`;
+                text += `━━━━━━━━━━━━━━━\n`;
+                text += `📌 *القسط الربع سنوي (كل 3 شهور):* ${formatNumber(c.quarterlyInst)} ج.م\n`;
+                text += `📌 *ما يعادل شهرياً:* ${formatNumber(c.monthlyInst)} ج.م\n`;
+                if (c.maintenancePct > 0) {
+                    text += `🛠️ *وديعة الصيانة (${c.maintenancePct}%):* ${formatNumber(c.maintenanceAmount)} ج.م\n`;
+                }
+            } else {
+                text += `🏢 *Proposed Payment Plan Summary*\n`;
+                text += `━━━━━━━━━━━━━━━\n`;
+                if (c.discountPct > 0) {
+                    text += `💰 *Original Price:* EGP ${formatNumber(c.basePrice)}\n`;
+                    text += `🏷️ *Discount:* ${c.discountPct}%\n`;
+                    text += `✅ *Net Unit Price:* EGP ${formatNumber(c.netPrice)}\n`;
+                } else {
+                    text += `💰 *Total Unit Price:* EGP ${formatNumber(c.netPrice)}\n`;
+                }
+                text += `🔹 *Down Payment (${c.dpPct}%):* EGP ${formatNumber(c.dpAmount)}\n`;
+                if (c.contractPct > 0) text += `🔸 *Contract Payment (${c.contractPct}%):* EGP ${formatNumber(c.contractAmount)}\n`;
+                if (c.deliveryPct > 0) text += `🔑 *Delivery Payment (${c.deliveryPct}%):* EGP ${formatNumber(c.deliveryAmount)}\n`;
+                text += `📅 *Installment Period:* ${c.years} Years\n`;
+                text += `━━━━━━━━━━━━━━━\n`;
+                text += `📌 *Quarterly Installment:* EGP ${formatNumber(c.quarterlyInst)}\n`;
+                text += `📌 *Monthly Equivalent:* EGP ${formatNumber(c.monthlyInst)}\n`;
+                if (c.maintenancePct > 0) {
+                    text += `🛠️ *Maintenance Deposit (${c.maintenancePct}%):* EGP ${formatNumber(c.maintenanceAmount)}\n`;
+                }
+            }
+
+            // Copy via fallback textarea method (works in all iframes)
+            const textArea = document.createElement('textarea');
+            textArea.value = text;
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textArea);
+
+            showToast(i18n[currentLang].toastCopied);
+        }
+
+        // Toggle Bilingual (Arabic RTL / English LTR)
+        function toggleLanguage() {
+            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+            const htmlEl = document.documentElement;
+            const bodyEl = document.body;
+
+            if (currentLang === 'ar') {
+                htmlEl.setAttribute('lang', 'ar');
+                htmlEl.setAttribute('dir', 'rtl');
+                bodyEl.classList.remove('font-english');
+                bodyEl.classList.add('font-arabic');
+            } else {
+                htmlEl.setAttribute('lang', 'en');
+                htmlEl.setAttribute('dir', 'ltr');
+                bodyEl.classList.remove('font-arabic');
+                bodyEl.classList.add('font-english');
+            }
+
+            applyTranslations();
+            calculateInstallments();
+        }
+
+        function applyTranslations() {
+            const t = i18n[currentLang];
+            document.getElementById('app-title').textContent = t.appTitle;
+            document.getElementById('app-subtitle').textContent = t.appSubtitle;
+            document.getElementById('btn-reset-text').textContent = t.btnReset;
+            document.getElementById('lang-btn-text').textContent = t.langBtn;
+            document.getElementById('inputs-heading').textContent = t.inputsHeading;
+            document.getElementById('lbl-price').textContent = t.lblPrice;
+            document.getElementById('lbl-shortcuts').textContent = t.lblShortcuts;
+            document.getElementById('lbl-dp').textContent = t.lblDp;
+            document.getElementById('lbl-years').textContent = t.lblYears;
+            document.getElementById('lbl-years-unit').textContent = t.lblYearsUnit;
+            document.getElementById('lbl-advanced').innerHTML = `<i data-lucide="plus-circle" class="w-4 h-4"></i> ${t.lblAdvanced}`;
+            document.getElementById('lbl-discount').textContent = t.lblDiscount;
+            document.getElementById('lbl-maintenance').textContent = t.lblMaintenance;
+            document.getElementById('lbl-contract').textContent = t.lblContract;
+            document.getElementById('lbl-delivery').textContent = t.lblDelivery;
+            document.getElementById('btn-calc-text').textContent = t.btnCalc;
+            document.getElementById('results-heading').textContent = t.resultsHeading;
+            document.getElementById('res-lbl-dp').textContent = t.resLblDp;
+            document.getElementById('res-lbl-remaining').textContent = t.resLblRemaining;
+            document.getElementById('res-lbl-quarterly').textContent = t.resLblQuarterly;
+            document.getElementById('res-lbl-monthly').textContent = t.resLblMonthly;
+            document.getElementById('res-lbl-annual').textContent = t.resLblAnnual;
+            document.getElementById('res-lbl-contract').textContent = t.resLblContract;
+            document.getElementById('res-lbl-delivery').textContent = t.resLblDelivery;
+            document.getElementById('res-lbl-maintenance').textContent = t.resLblMaintenance;
+            document.getElementById('btn-whatsapp-text').textContent = t.btnWhatsapp;
+            document.getElementById('guide-heading').textContent = t.guideHeading;
+            document.getElementById('guide-content').innerHTML = t.guideHtml;
+
+            lucide.createIcons();
+        }
+
+        // Toggle Dark / Light Mode
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+        }
+
+        // Reset Calculator
+        function resetCalculator() {
+            unitPriceInput.value = '10,000,000';
+            dpPercentInput.value = 10;
+            dpSlider.value = 10;
+            yearsInput.value = 8;
+            yearsSlider.value = 8;
+            discountInput.value = 0;
+            maintenanceInput.value = 0;
+            contractInput.value = 0;
+            deliveryInput.value = 0;
+            calculateInstallments();
+            showToast(i18n[currentLang].toastReset);
+        }
+
+        // Show Toast Helper
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = message;
+            toast.classList.remove('opacity-0', 'translate-y-2');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2800);
+        }
+
+        // Initial Run
+        calculateInstallments();
+    </script>
+</body>
+</html>
+```
